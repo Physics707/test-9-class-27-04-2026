@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Тест: Деление тяжёлых ядер. Цепная ядерная реакция</title>
+<style>
+/* ═══════════════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cyan:#00e5ff;
+  --cyan-dim:rgba(0,229,255,.15);
+  --cyan-glow:0 0 12px rgba(0,229,255,.45),0 0 30px rgba(0,229,255,.15);
+  --bg:#0a0e17;
+  --card:#111827;
+  --card-border:#1e2a3a;
+  --text:#e2e8f0;
+  --text-dim:#8892a4;
+  --danger:#ff4057;
+  --warn:#fbbf24;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --radius:12px;
+  --transition:.3s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:16px;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,229,255,.06) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LAYOUT
+   ═══════════════════════════════════════════════════════ */
+.container{
+  position:relative;z-index:1;
+  width:100%;max-width:640px;
+  animation:fadeUp .5s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════════════════
+   CARD
+   ═══════════════════════════════════════════════════════ */
+.card{
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:var(--radius);
+  padding:32px 28px;
+  box-shadow:0 8px 32px rgba(0,0,0,.45);
+}
+.card h1{
+  font-size:1.45rem;font-weight:700;
+  text-align:center;margin-bottom:6px;
+  color:var(--cyan);
+  text-shadow:var(--cyan-glow);
+  line-height:1.3;
+}
+.card .subtitle{
+  text-align:center;color:var(--text-dim);
+  font-size:.85rem;margin-bottom:24px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FORM ELEMENTS
+   ═══════════════════════════════════════════════════════ */
+label.field-label{
+  display:block;font-size:.82rem;color:var(--text-dim);
+  margin-bottom:5px;font-weight:500;letter-spacing:.02em;
+}
+input[type="text"],select{
+  width:100%;padding:11px 14px;
+  background:#0d1320;border:1px solid #2a3548;
+  border-radius:8px;color:var(--text);
+  font-size:.95rem;
+  caret-color:var(--cyan);
+  transition:border-color var(--transition),box-shadow var(--transition);
+  outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+input[type="text"]:focus,select:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px var(--cyan-dim);
+}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238892a4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+  padding-right:36px;
+}
+.form-group{margin-bottom:18px}
+
+/* variant radio */
+.variant-group{display:flex;gap:14px;margin-top:6px}
+.variant-option{
+  flex:1;position:relative;
+}
+.variant-option input{position:absolute;opacity:0;pointer-events:none}
+.variant-option .v-label{
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;border:1px solid #2a3548;border-radius:8px;
+  cursor:pointer;font-weight:600;font-size:.95rem;
+  transition:var(--transition);
+  background:#0d1320;
+}
+.variant-option input:checked+.v-label{
+  border-color:var(--cyan);color:var(--cyan);
+  box-shadow:var(--cyan-glow);background:var(--cyan-dim);
+}
+.variant-option .v-label:hover{border-color:#3a4a60}
+
+/* checkbox */
+.checkbox-row{
+  display:flex;align-items:flex-start;gap:10px;
+  margin:20px 0 24px;cursor:pointer;
+}
+.checkbox-row input[type="checkbox"]{
+  width:18px;height:18px;margin-top:2px;flex-shrink:0;
+  accent-color:var(--cyan);cursor:pointer;
+  caret-color:var(--cyan);
+}
+.checkbox-row span{font-size:.84rem;color:var(--text-dim);line-height:1.45}
+
+/* disclaimer box */
+.disclaimer-box{
+  background:#0d1320;border:1px solid #2a3548;
+  border-radius:8px;padding:16px;margin-bottom:20px;
+  max-height:180px;overflow-y:auto;font-size:.82rem;
+  color:var(--text-dim);line-height:1.55;
+}
+.disclaimer-box::-webkit-scrollbar{width:5px}
+.disclaimer-box::-webkit-scrollbar-thumb{background:#2a3548;border-radius:4px}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:100%;padding:13px 20px;border:none;border-radius:8px;
+  font-size:.95rem;font-weight:600;cursor:pointer;
+  transition:var(--transition);
+  letter-spacing:.02em;
+}
+.btn-primary{
+  background:linear-gradient(135deg,#00b8d4,#00e5ff);color:#0a0e17;
+}
+.btn-primary:hover:not(:disabled){
+  box-shadow:0 0 20px rgba(0,229,255,.4);transform:translateY(-1px);
+}
+.btn-primary:disabled{
+  opacity:.35;cursor:not-allowed;filter:grayscale(.5);
+}
+.btn-primary:active:not(:disabled){transform:translateY(0)}
+
+/* ═══════════════════════════════════════════════════════
+   QUIZ
+   ═══════════════════════════════════════════════════════ */
+.quiz-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:16px;flex-wrap:wrap;gap:8px;
+}
+.quiz-header .q-counter{font-size:.85rem;color:var(--text-dim)}
+.quiz-header .q-counter span{color:var(--cyan);font-weight:700}
+.quiz-header .q-type{
+  font-size:.72rem;padding:4px 10px;border-radius:20px;
+  background:var(--cyan-dim);color:var(--cyan);font-weight:600;
+}
+.quiz-header .q-type.calc{background:rgba(251,191,36,.12);color:var(--warn)}
+
+/* timer bar */
+.timer-wrap{
+  width:100%;height:6px;background:#1a2332;border-radius:4px;
+  margin-bottom:20px;overflow:hidden;
+}
+.timer-bar{
+  height:100%;width:100%;border-radius:4px;
+  transition:width .4s linear,background .4s;
+  background:var(--blue);
+}
+.timer-bar.warn{background:var(--warn)}
+.timer-bar.danger{background:var(--danger)}
+.timer-text{
+  text-align:right;font-size:.78rem;color:var(--text-dim);
+  margin-top:-14px;margin-bottom:18px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* question */
+.question-text{
+  font-size:1.05rem;font-weight:600;line-height:1.5;
+  margin-bottom:22px;
+}
+.options-list{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.option-btn{
+  position:relative;
+  display:flex;align-items:center;
+  padding:14px 16px 14px 44px;
+  background:#0d1320;border:1px solid #2a3548;
+  border-radius:10px;cursor:pointer;
+  font-size:.92rem;color:var(--text);
+  transition:var(--transition);text-align:left;
+  line-height:1.4;
+  caret-color:var(--cyan);
+}
+.option-btn::before{
+  content:attr(data-letter);
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+  border-radius:50%;border:1.5px solid #3a4a60;
+  font-size:.75rem;font-weight:700;color:var(--text-dim);
+  transition:var(--transition);
+}
+.option-btn:hover{border-color:#3a5068}
+.option-btn.selected{
+  border-color:var(--cyan);color:var(--cyan);
+  background:var(--cyan-dim);
+  box-shadow:var(--cyan-glow);
+}
+.option-btn.selected::before{
+  border-color:var(--cyan);color:var(--cyan);
+  background:rgba(0,229,255,.15);
+}
+
+/* calc input */
+.calc-input-wrap{margin-bottom:22px}
+.calc-input-wrap input{
+  font-size:1.1rem;padding:14px 16px;
+  text-align:center;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESULTS
+   ═══════════════════════════════════════════════════════ */
+.result-box{text-align:center}
+.result-box .score{
+  font-size:3rem;font-weight:800;
+  color:var(--cyan);text-shadow:var(--cyan-glow);
+  margin:8px 0;
+}
+.result-box .score-label{font-size:.9rem;color:var(--text-dim);margin-bottom:18px}
+.result-details{
+  text-align:left;background:#0d1320;border:1px solid #2a3548;
+  border-radius:8px;padding:16px 20px;margin-bottom:20px;
+}
+.result-details p{
+  font-size:.88rem;padding:5px 0;
+  border-bottom:1px solid #1a2332;
+  display:flex;justify-content:space-between;
+}
+.result-details p:last-child{border:none}
+.result-details .r-label{color:var(--text-dim)}
+.result-details .r-value{font-weight:600;color:var(--text)}
+.attempt-badge{
+  display:inline-block;padding:6px 16px;border-radius:20px;
+  font-size:.82rem;font-weight:700;margin-bottom:16px;
+}
+.attempt-badge.first{background:rgba(16,185,129,.12);color:var(--green)}
+.attempt-badge.retry{background:rgba(251,191,36,.12);color:var(--warn)}
+
+/* hidden */
+.hidden{display:none!important}
+
+/* ═══════════════════════════════════════════════════════
+   MOBILE
+   ═══════════════════════════════════════════════════════ */
+@media(max-width:480px){
+  .card{padding:22px 18px}
+  .card h1{font-size:1.2rem}
+  .question-text{font-size:.97rem}
+  .option-btn{padding:12px 12px 12px 40px;font-size:.86rem}
+  .result-box .score{font-size:2.4rem}
+}
+
+/* ═══════════════════════════════════════════════════════
+   ANTI-CHEAT OVERLAY
+   ═══════════════════════════════════════════════════════ */
+.cheat-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(10,14,23,.96);
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:24px;
+}
+.cheat-overlay .cheat-box{
+  max-width:400px;
+}
+.cheat-overlay h2{color:var(--danger);font-size:1.5rem;margin-bottom:12px;text-shadow:0 0 20px rgba(255,64,87,.5)}
+.cheat-overlay p{color:var(--text-dim);font-size:.92rem;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: REGISTRATION
+     ═══════════════════════════════════════════════════════ -->
+<div class="container" id="screenReg">
+  <div class="card">
+    <h1>⚛ Тест по физике</h1>
+    <p class="subtitle">Деление тяжёлых ядер · Цепная ядерная реакция · Ядерный реактор · Радиоактивный распад</p>
+
+    <div class="form-group">
+      <label class="field-label" for="inpName">Фамилия и имя</label>
+      <input type="text" id="inpName" placeholder=" " autocomplete="off" maxlength="60">
+    </div>
+
+    <div class="form-group">
+      <label class="field-label" for="selClass">Класс</label>
+      <select id="selClass">
+        <option value="" disabled selected>Выберите класс</option>
+        <option value="9Б">9Б</option>
+        <option value="9Е">9Е</option>
+        <option value="9Ж">9Ж</option>
+        <option value="9З">9З</option>
+        <option value="9И">9И</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="field-label">Вариант</label>
+      <div class="variant-group">
+        <div class="variant-option">
+          <input type="radio" name="variant" id="var1" value="1">
+          <label class="v-label" for="var1">Вариант 1</label>
+        </div>
+        <div class="variant-option">
+          <input type="radio" name="variant" id="var2" value="2">
+          <label class="v-label" for="var2">Вариант 2</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <strong>Правила прохождения теста:</strong><br><br>
+      1. Тест состоит из 10 вопросов: 6 теоретических (выбор ответа) и 4 расчётных задач (ввод целого числа).<br>
+      2. На каждый вопрос отводится <strong>90 секунд</strong>. При истечении времени происходит автоматический переход к следующему вопросу.<br>
+      3. <strong>Запрещается</strong> сворачивать окно браузера, переключаться на другие вкладки или приложения. При обнаружении таких действий тест будет немедленно завершён, а результат аннулирован.<br>
+      4. Вернуться к предыдущему вопросу невозможно.<br>
+      5. Правильность ответа во время теста не отображается.<br>
+      6. Используйте только черновик и калькулятор. Запрещено пользоваться интернетом, учебниками, телефоном и помощью других лиц.<br>
+      7. Максимальный балл — 10. За каждый правильный ответ начисляется 1 балл.
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chkAgree">
+      <span>Я ознакомлен(а) с правилами и подтверждаю, что буду соблюдать честность при прохождении теста. Понимаю, что при нарушении правил тест будет завершён.</span>
+    </label>
+
+    <button class="btn btn-primary" id="btnStart" disabled>Начать тест</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: QUIZ
+     ═══════════════════════════════════════════════════════ -->
+<div class="container hidden" id="screenQuiz">
+  <div class="card">
+    <div class="quiz-header">
+      <div class="q-counter">Вопрос <span id="qNum">1</span> / 10</div>
+      <div class="q-type" id="qType">Теория</div>
+    </div>
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="timer-text" id="timerText">90 с</div>
+
+    <div id="questionArea">
+      <!-- Dynamic content -->
+    </div>
+
+    <button class="btn btn-primary" id="btnNext" disabled>Далее</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN: RESULTS
+     ═══════════════════════════════════════════════════════ -->
+<div class="container hidden" id="screenResult">
+  <div class="card result-box">
+    <h1>Результат теста</h1>
+    <div id="attemptBadge" class="attempt-badge first">Первая попытка</div>
+    <div class="score" id="scoreVal">0 / 10</div>
+    <div class="score-label">правильных ответов</div>
+
+    <div class="result-details">
+      <p><span class="r-label">ФИ</span><span class="r-value" id="rName">—</span></p>
+      <p><span class="r-label">Класс</span><span class="r-value" id="rClass">—</span></p>
+      <p><span class="r-label">Вариант</span><span class="r-value" id="rVariant">—</span></p>
+      <p><span class="r-label">Дата</span><span class="r-value" id="rDate">—</span></p>
+      <p><span class="r-label">Баллы</span><span class="r-value" id="rScore">—</span></p>
+      <p><span class="r-label">Тип попытки</span><span class="r-value" id="rAttempt">—</span></p>
+    </div>
+
+    <p style="font-size:.82rem;color:var(--text-dim);margin-bottom:16px">Результаты отправлены учителю.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     ANTI-CHEAT OVERLAY (hidden by default)
+     ═══════════════════════════════════════════════════════ -->
+<div class="cheat-overlay hidden" id="cheatOverlay">
+  <div class="cheat-box">
+    <h2>⚠ Тест завершён</h2>
+    <p>Обнаружено сворачивание окна или переключение вкладки. Тест немедленно завершён. Результат аннулирован. Обратитесь к учителю.</p>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   CONFIG
+   ═══════════════════════════════════════════════════════════════════ */
+const TIMER_SECONDS = 90;
+const GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwSuoCn-Hmh4fjjRPnF1uyVRJocN2LgWy-8z_8IFOMTDzYHp8lS9jPOlzBw4OSYH5BC/exec'; // ← замените на свой URL
+
+/* ═══════════════════════════════════════════════════════════════════
+   QUESTIONS DATABASE
+   Вариант 1
+   ═══════════════════════════════════════════════════════════════════ */
+const QUESTIONS = {
+  1: [
+    // ── Теория (1-6) ──
+    { type:'theory', q:'Что такое деление тяжёлых ядер?', opts:[
+      'Слияние двух лёгких ядер в одно более тяжёлое',
+      'Распад тяжёлого ядра на два (реже три) осколка сопоставимой массы с выделением энергии',
+      'Испускание ядром альфа-частицы без изменения массы',
+      'Превращение нейтрона в протон с испусканием электрона'
+    ], answer:1 },
+    { type:'theory', q:'Что такое цепная ядерная реакция?', opts:[
+      'Реакция, в которой нейтроны, образовавшиеся при делении, вызывают деление новых ядер',
+      'Реакция слияния лёгких ядер при высоких температурах',
+      'Процесс самопроизвольного испускания излучения нестабильными ядрами',
+      'Поглощение нейтронов без последующего деления'
+    ], answer:0 },
+    { type:'theory', q:'Какой изотоп является основным делящимся топливом в ядерных реакторах?', opts:[
+      'Уран-238',
+      'Плутоний-240',
+      'Уран-235',
+      'Торий-232'
+    ], answer:2 },
+    { type:'theory', q:'Что такое критическая масса?', opts:[
+      'Масса ядерного топлива, при которой цепная реакция затухает',
+      'Минимальная масса делящегося вещества, необходимая для поддержания самоподдерживающейся цепной реакции',
+      'Максимальная масса топлива, которую можно загрузить в реактор',
+      'Масса всех продуктов деления одного ядра'
+    ], answer:1 },
+    { type:'theory', q:'Какую функцию выполняют стержни из кадмия или бора в ядерном реакторе?', opts:[
+      'Замедляют нейтроны для повышения вероятности деления',
+      'Охлаждают активную зону реактора',
+      'Поглощают избыточные нейтроны, регулируя скорость цепной реакции',
+      'Защищают персонал от радиационного излучения'
+    ], answer:2 },
+    { type:'theory', q:'Какая формула выражает закон радиоактивного распада?', opts:[
+      'N = N₀ · 2^(t/T)',
+      'N = N₀ · e^(−λt)',
+      'N = N₀ · (T/t)²',
+      'N = N₀ + λt'
+    ], answer:1 },
+    // ── Расчётные (7-10) ──
+    { type:'calc', q:'Период полураспада радиоактивного изотопа равен 5 суткам. Через сколько суток количество ядер уменьшится в 8 раз? (Введите целое число)', answer:15 },
+    { type:'calc', q:'При одном акте деления ядра урана-235 выделяется приблизительно 200 МэВ энергии. Сколько МэВ энергии выделится при делении 5 ядер? (Введите целое число)', answer:1000 },
+    { type:'calc', q:'Период полураспада изотопа равен 8 суткам. Начальная активность образца — 800 Бк. Чему будет равна активность через 24 суток? (Введите целое число)', answer:100 },
+    { type:'calc', q:'При делении одного ядра урана-235 в среднем испускается 3 нейтрона. Если в первом поколении цепной реакции возникло 100 нейтронов и каждый из них вызвал деление, сколько нейтронов будет во втором поколении? (Введите целое число)', answer:300 }
+  ],
+  2: [
+    // ── Теория (1-6) ──
+    { type:'theory', q:'Какое из перечисленных условий необходимо для протекания цепной ядерной реакции деления?', opts:[
+      'Масса делящегося вещества должна быть меньше критической',
+      'Масса делящегося вещества должна быть равна или больше критической',
+      'Температура должна быть ниже абсолютного нуля',
+      'Нейтроны должны полностью отсутствовать'
+    ], answer:1 },
+    { type:'theory', q:'Что используется в качестве замедлителя нейтронов в ядерном реакторе?', opts:[
+      'Кадмий или бор',
+      'Жидкий натрий или свинец',
+      'Тяжёлая вода или графит',
+      'Уран-235 или плутоний-239'
+    ], answer:2 },
+    { type:'theory', q:'Что такое период полураспада радиоактивного изотопа?', opts:[
+      'Время, за которое распадутся все ядра образца',
+      'Время, за которое распадается половина первоначального количества ядер',
+      'Время между двумя последовательными актами деления',
+      'Среднее время жизни одного нейтрона в активной зоне'
+    ], answer:1 },
+    { type:'theory', q:'Какая частица инициирует деление ядра урана-235 в ядерном реакторе?', opts:[
+      'Протон',
+      'Электрон',
+      'Нейтрон',
+      'Альфа-частица'
+    ], answer:2 },
+    { type:'theory', q:'Что такое «голубой бассейн» в контексте ядерной физики?', opts:[
+      'Хранилище отработанного ядерного топлива, заполненное водой для охлаждения и защиты',
+      'Реактор на быстрых нейтронах',
+      'Место слияния лёгких ядер',
+      'Природное месторождение урана'
+    ], answer:0 },
+    { type:'theory', q:'Сколько нейтронов в ядре урана-235? (Атомный номер урана = 92)', opts:[
+      '92',
+      '143',
+      '235',
+      '327'
+    ], answer:1 },
+    // ── Расчётные (7-10) ──
+    { type:'calc', q:'Период полураспада радиоактивного изотопа равен 10 суткам. Через сколько суток количество ядер уменьшится в 16 раз? (Введите целое число)', answer:40 },
+    { type:'calc', q:'При делении одного ядра урана-235 выделяется около 200 МэВ. Сколько МэВ выделится при делении 8 ядер? (Введите целое число)', answer:1600 },
+    { type:'calc', q:'Период полураспада изотопа равен 6 суткам. Начальная активность — 1600 Бк. Чему будет равна активность через 18 суток? (Введите целое число)', answer:200 },
+    { type:'calc', q:'При делении одного ядра урана-235 испускается в среднем 3 нейтрона. Если в первом поколении 200 нейтронов вызвали деление, сколько нейтронов появится во втором поколении? (Введите целое число)', answer:600 }
+  ]
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════════ */
+let state = {
+  name:'', classVal:'', variant:'',
+  currentQ:0,
+  score:0,
+  answers:[],
+  timer:null,
+  timeLeft:TIMER_SECONDS,
+  cheatTriggered:false,
+  selectedOption:-1,
+  calcValue:'',
+  attemptType:'Первая попытка'
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   DOM REFS
+   ═══════════════════════════════════════════════════════════════════ */
+const $ = id => document.getElementById(id);
+const screenReg    = $('screenReg');
+const screenQuiz   = $('screenQuiz');
+const screenResult = $('screenResult');
+const cheatOverlay = $('cheatOverlay');
+
+const inpName    = $('inpName');
+const selClass   = $('selClass');
+const chkAgree   = $('chkAgree');
+const btnStart   = $('btnStart');
+
+const qNum      = $('qNum');
+const qType     = $('qType');
+const timerBar  = $('timerBar');
+const timerText = $('timerText');
+const questionArea = $('questionArea');
+const btnNext   = $('btnNext');
+
+/* ═══════════════════════════════════════════════════════════════════
+   REGISTRATION VALIDATION
+   ═══════════════════════════════════════════════════════════════════ */
+function validateForm(){
+  const nameOk = inpName.value.trim().length >= 3;
+  const classOk = selClass.value !== '';
+  const varOk = document.querySelector('input[name="variant"]:checked') !== null;
+  const agreeOk = chkAgree.checked;
+  btnStart.disabled = !(nameOk && classOk && varOk && agreeOk);
+}
+inpName.addEventListener('input', validateForm);
+selClass.addEventListener('change', validateForm);
+document.querySelectorAll('input[name="variant"]').forEach(r => r.addEventListener('change', validateForm));
+chkAgree.addEventListener('change', validateForm);
+
+/* ═══════════════════════════════════════════════════════════════════
+   START TEST
+   ═══════════════════════════════════════════════════════════════════ */
+btnStart.addEventListener('click', () => {
+  const varRadio = document.querySelector('input[name="variant"]:checked');
+  state.name = inpName.value.trim();
+  state.classVal = selClass.value;
+  state.variant = varRadio ? varRadio.value : '';
+  state.currentQ = 0;
+  state.score = 0;
+  state.answers = [];
+
+  // Check attempt type (localStorage)
+  const key = `quiz_attempt_${state.name}_${state.classVal}_${state.variant}`;
+  const prev = localStorage.getItem(key);
+  state.attemptType = prev ? 'Повторная попытка' : 'Первая попытка';
+
+  screenReg.classList.add('hidden');
+  screenQuiz.classList.remove('hidden');
+  renderQuestion();
+  startAntiCheat();
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   RENDER QUESTION
+   ═══════════════════════════════════════════════════════════════════ */
+function renderQuestion(){
+  const qs = QUESTIONS[state.variant];
+  const q = qs[state.currentQ];
+  state.selectedOption = -1;
+  state.calcValue = '';
+
+  qNum.textContent = state.currentQ + 1;
+  const isCalc = q.type === 'calc';
+  qType.textContent = isCalc ? 'Расчётная задача' : 'Теория';
+  qType.className = 'q-type' + (isCalc ? ' calc' : '');
+
+  let html = `<div class="question-text">${q.q}</div>`;
+
+  if(isCalc){
+    html += `
+      <div class="calc-input-wrap">
+        <input type="text" id="calcInput" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               placeholder="Введите целое число" autocomplete="off">
+      </div>`;
+  } else {
+    const letters = ['А','Б','В','Г'];
+    html += '<div class="options-list">';
+    q.opts.forEach((opt,i) => {
+      html += `<button class="option-btn" data-index="${i}" data-letter="${letters[i]}">${opt}</button>`;
+    });
+    html += '</div>';
+  }
+
+  questionArea.innerHTML = html;
+  btnNext.disabled = true;
+
+  // Attach events
+  if(isCalc){
+    const ci = $('calcInput');
+    ci.addEventListener('input', () => {
+      ci.value = ci.value.replace(/[^0-9\-]/g,'');
+      state.calcValue = ci.value;
+      btnNext.disabled = ci.value.trim() === '';
+    });
+    ci.addEventListener('keydown', e => { if(e.key === 'Enter' && !btnNext.disabled) btnNext.click(); });
+    setTimeout(()=>ci.focus(), 100);
+  } else {
+    questionArea.querySelectorAll('.option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        questionArea.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.selectedOption = parseInt(btn.dataset.index);
+        btnNext.disabled = false;
+      });
+    });
+  }
+
+  startTimer();
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TIMER
+   ═══════════════════════════════════════════════════════════════════ */
+function startTimer(){
+  clearInterval(state.timer);
+  state.timeLeft = TIMER_SECONDS;
+  updateTimerUI();
+
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI();
+    if(state.timeLeft <= 0){
+      clearInterval(state.timer);
+      recordAnswer();
+      advance();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(){
+  const pct = (state.timeLeft / TIMER_SECONDS) * 100;
+  timerBar.style.width = pct + '%';
+  timerBar.className = 'timer-bar' +
+    (pct <= 15 ? ' danger' : pct <= 35 ? ' warn' : '');
+  timerText.textContent = state.timeLeft + ' с';
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RECORD ANSWER
+   ═══════════════════════════════════════════════════════════════════ */
+function recordAnswer(){
+  const qs = QUESTIONS[state.variant];
+  const q = qs[state.currentQ];
+  let correct = false;
+
+  if(q.type === 'calc'){
+    correct = parseInt(state.calcValue) === q.answer;
+  } else {
+    correct = state.selectedOption === q.answer;
+  }
+
+  if(correct) state.score++;
+  state.answers.push({ q: q.q, correct });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ADVANCE
+   ═══════════════════════════════════════════════════════════════════ */
+function advance(){
+  state.currentQ++;
+  if(state.currentQ >= 10){
+    finishTest(false);
+  } else {
+    renderQuestion();
+  }
+}
+
+btnNext.addEventListener('click', () => {
+  if(btnNext.disabled) return;
+  clearInterval(state.timer);
+  recordAnswer();
+  advance();
+});
+
+/* ═══════════════════════════════════════════════════════════════════
+   ANTI-CHEAT
+   ═══════════════════════════════════════════════════════════════════ */
+function startAntiCheat(){
+  document.addEventListener('visibilitychange', handleCheat);
+  window.addEventListener('blur', handleCheat);
+}
+
+function handleCheat(){
+  if(state.cheatTriggered || screenQuiz.classList.contains('hidden')) return;
+  state.cheatTriggered = true;
+  clearInterval(state.timer);
+  document.removeEventListener('visibilitychange', handleCheat);
+  window.removeEventListener('blur', handleCheat);
+  cheatOverlay.classList.remove('hidden');
+  screenQuiz.classList.add('hidden');
+
+  // Still record partial results but mark as cheated
+  setTimeout(() => {
+    finishTest(true);
+  }, 500);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FINISH TEST
+   ═══════════════════════════════════════════════════════════════════ */
+function finishTest(cheated){
+  screenQuiz.classList.add('hidden');
+  cheatOverlay.classList.add('hidden');
+  screenResult.classList.remove('hidden');
+
+  // Save attempt
+  const key = `quiz_attempt_${state.name}_${state.classVal}_${state.variant}`;
+  if(!localStorage.getItem(key)){
+    localStorage.setItem(key, '1');
+  }
+
+  // Display
+  const scoreDisplay = cheated ? '0' : state.score;
+  $('scoreVal').textContent = `${scoreDisplay} / 10`;
+  $('rName').textContent = state.name;
+  $('rClass').textContent = state.classVal;
+  $('rVariant').textContent = state.variant;
+  $('rDate').textContent = new Date().toLocaleDateString('ru-RU');
+  $('rScore').textContent = scoreDisplay;
+  $('rAttempt').textContent = state.attemptType;
+
+  const badge = $('attemptBadge');
+  badge.className = 'attempt-badge ' + (state.attemptType === 'Первая попытка' ? 'first' : 'retry');
+  badge.textContent = state.attemptType;
+
+  if(cheated){
+    badge.textContent = 'Тест аннулирован';
+    badge.className = 'attempt-badge retry';
+    badge.style.background = 'rgba(255,64,87,.12)';
+    badge.style.color = '#ff4057';
+  }
+
+  sendResults(parseInt(scoreDisplay), cheated);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SEND TO GOOGLE SHEETS
+   ═══════════════════════════════════════════════════════════════════ */
+function sendResults(score, cheated){
+  const data = {
+    name: state.name,
+    classVal: state.classVal,
+    variant: state.variant,
+    date: new Date().toLocaleString('ru-RU'),
+    score: score,
+    attemptType: state.attemptType,
+    cheated: cheated ? 'Да (аннулирован)' : 'Нет'
+  };
+
+  // Using no-cors mode since Apps Script handles CORS
+  fetch(GSHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(data)
+  }).catch(() => {
+    // Silently fail — results still shown on screen
+    console.warn('Не удалось отправить результаты на сервер');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PREVENT ACCIDENTAL NAVIGATION
+   ═══════════════════════════════════════════════════════════════════ */
+window.addEventListener('beforeunload', e => {
+  if(!screenQuiz.classList.contains('hidden')){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>
